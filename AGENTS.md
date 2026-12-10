@@ -24,7 +24,6 @@
 - The three "add" functions return `{ ok: true }` or `{ ok: false, error: "clear message" }`
 
 ## My rules (add 3 to 5 of your own)
-## My rules (add 3 to 5 of your own)
 - Before writing code, say which task and which rule numbers (R1 to R7) you are working on.
 - Put a short comment with the rule number (for example `// R4`) next to the code that enforces it.
 - Only change the files that the current task needs. If you must change another file, tell me which one and why before you do it.

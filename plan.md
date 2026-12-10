@@ -24,19 +24,24 @@ logic.js keeps one object with two lists. Customers are found by phone.
 
 - Balances are NOT saved. They are always calculated from transactions (R3).
 - Money is whole rupees (integers). No decimals.
-- Saving (R7): ui.js saves the result of `getData()` as JSON in localStorage (key `miniKhata`) after every accepted action. On page load, ui.js reads it and passes it to `createKhata(savedData)`.
+- `date` is stored exactly as received; logic.js never validates or parses it (R3).
+- `getData()` returns a copy of the customers and transactions, so the caller cannot change the khata by editing the returned arrays (R3, R7).
+- Saving (R7): ui.js saves the result of `getData()` as JSON in localStorage (key `miniKhata`) after every accepted action. On page load, `loadData()` reads the JSON and checks the shape itself (an object with `customers` and `transactions` lists) before passing it to `createKhata(savedData)`. logic.js cannot show messages, so ui.js owns this check: if reading or parsing throws, or the shape is wrong, ui.js starts empty and shows the one warning (R6, R7).
 - `createKhata()` with no argument starts empty. This is why every test gets a clean khata.
 
 ## Functions
 (Names come from tests.js and AGENTS.md.)
-- `createKhata(savedData)`: returns the khata object. If savedData is given, it starts from that data (R7).
-- `addCustomer({ name, phone, limit })`: checks name, phone, limit, duplicate phone (R1, R6)
-- `addUdhaar(phone, amount, date)`: customer exists? → amount valid (R2) → balance + amount not above limit (R4) → save in memory (R6)
-- `addPayment(phone, amount, date)`: customer exists? → amount valid (R2) → amount not more than balance (R5) → save in memory (R6)
-- `getBalance(phone)`: total udhaar minus total payments for that phone (R3)
-- `getData()`: returns the customers and transactions, so ui.js can save them and draw the table (R3, R7)
-- Helpers inside logic.js: `cleanPhone(p)` (trim spaces), `isWholeAmount(x)` (whole number above 0, R2)
-- In ui.js: `loadData()`, `saveData()`, `showMessage(text, isError)`, `drawTable()`, and the button handlers.
+- `createKhata(savedData)`: returns the khata object. If savedData is given, it starts from that data (R7). If savedData is missing or `null`, it starts empty and shows no message (R7).
+- `addCustomer({ name, phone, limit })`: trims the name first, then checks name, phone, limit, duplicate phone (R1, R6)
+- `addUdhaar(phone, amount, date)`: customer exists? (unknown phone → "Customer not found.") → amount valid (R2) → balance + amount not above limit (R4) → save in memory (R6)
+- `addPayment(phone, amount, date)`: customer exists? (unknown phone → "Customer not found.") → amount valid (R2) → amount not more than balance (R5) → save in memory (R6)
+- `getBalance(phone)`: total udhaar minus total payments for that phone; returns 0 for an unknown phone (R3)
+- `getData()`: returns a copy of the customers and transactions, so ui.js can save them and draw the table (R3, R7)
+- Helpers inside logic.js: `cleanPhone(p)` (trim spaces at the ends only, R1), `isWholeAmount(x)` (whole number above 0, R2)
+- In ui.js: `loadData()`, `saveData()`, `showMessage(text, isError)`, `drawTable()`, `todayISO()` (yyyy-mm-dd from the local clock), and the button handlers.
+- The udhaar and payment forms use a `<select>` dropdown of customers (name + phone); the option value is the phone, and the dropdown is rebuilt after every accepted add (F2, F3). There is no date field; ui.js passes `todayISO()` as the date (R3).
+- `loadData()` and `saveData()` are wrapped in `try/catch`. A single "warning shown" flag means the one warning appears once, not on every action (R7).
+- Table rows are built with `textContent`, never `innerHTML`, and show name, phone, limit, balance in insertion order (F4).
 
 Every add-function returns `{ ok: true }` or `{ ok: false, error: "clear message" }`.
 The field must be called `error`, because test-tool.js checks `r.error`.
@@ -51,4 +56,5 @@ ui.js saves only when `ok` is true, so a refused action changes nothing (R6).
   - Add a customer and udhaar on the page, refresh: data is still there (R7).
   - Try a refused action: a clear message appears and the table does not change (R6).
   - Try the edge cases from spec.md (payment equal to balance, name with only spaces, unknown phone, amount 10.5).
+  - Break the saved data by hand in DevTools and refresh: the page starts empty and shows one warning, no crash (R7).
 - Our own tests (T9 and later) go at the bottom of tests.js after any client change.
