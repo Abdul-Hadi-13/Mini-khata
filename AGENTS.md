@@ -22,8 +22,8 @@
 - `addPayment(phone, amount, date)` (date is stored as received)
 - `getBalance(phone)` returns a number
 - `getData()` returns the data to save; each transaction includes a numeric `id`
-- `deleteTransaction(id)` returns `{ ok: true }` or `{ ok: false, error: "clear message" }` (Version 3)
-- `deleteCustomer(phone)` returns `{ ok: true }` or `{ ok: false, error: "clear message" }` (Version 3)
+- `deleteTransaction(id)` returns `{ ok: true }` or `{ ok: false, error: "clear message" }` (Version 2)
+- `deleteCustomer(phone)` returns `{ ok: true }` or `{ ok: false, error: "clear message" }` (Version 2)
 - `clearAll()` clears all customers and transactions and returns `{ ok: true }` (Version 2)
 - The three "add" functions return `{ ok: true }` or `{ ok: false, error: "clear message" }`
 
