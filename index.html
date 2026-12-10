@@ -1,8 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Mini Khata</title></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Khata</title>
+<style>
+  :root { --line: #d8dee6; --ink: #1b2430; --soft: #5c6b7a; --ok: #166534; --bad: #9b1c1c; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.45 system-ui, Arial, sans-serif; color: var(--ink); background: #f6f8fb;
+         max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--soft); margin: 0 0 20px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 10px;
+            padding: 16px; margin-bottom: 16px; }
+  .forms { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { display: block; margin-bottom: 10px; }
+  .field span { display: block; font-size: 13px; color: var(--soft); margin-bottom: 4px; }
+  input, select, button { font: inherit; padding: 9px 10px; width: 100%;
+                          border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid #93b4dd; outline-offset: 1px; }
+  button { background: #1d4ed8; border-color: #1d4ed8; color: #fff; cursor: pointer; font-weight: 600; }
+  button:hover { background: #1a43b8; }
+  #message { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; display: none; }
+  #message.ok { display: block; background: #e7f5ec; color: var(--ok); border: 1px solid #b9e2c7; }
+  #message.error { display: block; background: #fdeaea; color: var(--bad); border: 1px solid #f3c2c2; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--soft); text-transform: uppercase; letter-spacing: .03em; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: none; }
+  .empty { color: var(--soft); text-align: center; padding: 18px 8px; }
+  @media (max-width: 620px) { .forms { grid-template-columns: 1fr; } }
+</style>
+</head>
 <body>
   <h1>Mini Khata</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <p class="sub">Who owes me how much.</p>
+
+  <p id="message" role="status" aria-live="polite"></p>
+
+  <section>
+    <h2>Add customer</h2>
+    <form id="customer-form">
+      <label class="field"><span>Name</span>
+        <input id="customer-name" type="text" autocomplete="off" placeholder="Ahmed"></label>
+      <label class="field"><span>Phone number</span>
+        <input id="customer-phone" type="text" autocomplete="off" placeholder="0300-1234567"></label>
+      <label class="field"><span>Udhaar limit (whole rupees)</span>
+        <input id="customer-limit" type="text" inputmode="numeric" autocomplete="off" placeholder="5000"></label>
+      <button type="submit">Add customer</button>
+    </form>
+  </section>
+
+  <div class="forms">
+    <section>
+      <h2>Add udhaar</h2>
+      <form id="udhaar-form">
+        <label class="field"><span>Customer</span>
+          <select id="udhaar-customer"></select></label>
+        <label class="field"><span>Amount (whole rupees)</span>
+          <input id="udhaar-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="1500"></label>
+        <button type="submit">Add udhaar</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Receive payment</h2>
+      <form id="payment-form">
+        <label class="field"><span>Customer</span>
+          <select id="payment-customer"></select></label>
+        <label class="field"><span>Amount (whole rupees)</span>
+          <input id="payment-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="500"></label>
+        <button type="submit">Add payment</button>
+      </form>
+    </section>
+  </div>
+
+  <section>
+    <h2>Customers</h2>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Phone</th><th class="num">Limit</th><th class="num">Balance</th></tr>
+      </thead>
+      <tbody id="customer-rows"></tbody>
+    </table>
+  </section>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
