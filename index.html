@@ -8,7 +8,7 @@
   :root { --line: #d8dee6; --ink: #1b2430; --soft: #5c6b7a; --ok: #166534; --bad: #9b1c1c; }
   * { box-sizing: border-box; }
   body { font: 16px/1.45 system-ui, Arial, sans-serif; color: var(--ink); background: #f6f8fb;
-         max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+         max-width: 940px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 26px; margin: 0 0 4px; }
   .sub { color: var(--soft); margin: 0 0 20px; }
   h2 { font-size: 17px; margin: 0 0 10px; }
@@ -18,19 +18,36 @@
   .field { display: block; margin-bottom: 10px; }
   .field span { display: block; font-size: 13px; color: var(--soft); margin-bottom: 4px; }
   input, select, button { font: inherit; padding: 9px 10px; width: 100%;
-                          border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+                          border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
   input:focus, select:focus, button:focus-visible { outline: 2px solid #93b4dd; outline-offset: 1px; }
   button { background: #1d4ed8; border-color: #1d4ed8; color: #fff; cursor: pointer; font-weight: 600; }
   button:hover { background: #1a43b8; }
+  button.secondary { background: #fff; border-color: var(--line); color: var(--ink); font-weight: 500; }
+  button.danger { background: #fff; border-color: #e7b4b4; color: var(--bad); font-weight: 600; }
+  button.danger:hover { background: #fdeaea; }
   #message { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; display: none; }
   #message.ok { display: block; background: #e7f5ec; color: var(--ok); border: 1px solid #b9e2c7; }
   #message.error { display: block; background: #fdeaea; color: var(--bad); border: 1px solid #f3c2c2; }
+  .total { margin: 0 0 10px; font-weight: 700; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
   th { font-size: 13px; color: var(--soft); text-transform: uppercase; letter-spacing: .03em; }
   th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
   tbody tr:last-child td { border-bottom: none; }
   .empty { color: var(--soft); text-align: center; padding: 18px 8px; }
+  .name-btn { background: none; border: none; padding: 0; width: auto; color: #1d4ed8;
+              font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+  .name-btn:hover { background: none; color: #1a43b8; }
+  .history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  .history-head h2 { margin: 0; }
+  .history-buttons { display: flex; gap: 8px; }
+  .history-buttons button { width: auto; padding: 6px 12px; }
+  .delete-btn { width: auto; padding: 5px 10px; background: #fff; border-color: #e7b4b4; color: var(--bad); font-weight: 600; font-size: 14px; }
+  .delete-btn:hover { background: #fdeaea; }
+  .history-empty { color: var(--soft); padding: 8px 0; }
+  mark { background: #fff3b0; padding: 0 2px; }
+  .row-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row-actions input { flex: 1 1 220px; }
   @media (max-width: 620px) { .forms { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -44,11 +61,11 @@
     <h2>Add customer</h2>
     <form id="customer-form">
       <label class="field"><span>Name</span>
-        <input id="customer-name" type="text" autocomplete="off" placeholder="Ahmed"></label>
-      <label class="field"><span>Phone number</span>
-        <input id="customer-phone" type="text" autocomplete="off" placeholder="0300-1234567"></label>
-      <label class="field"><span>Udhaar limit (whole rupees)</span>
-        <input id="customer-limit" type="text" inputmode="numeric" autocomplete="off" placeholder="5000"></label>
+        <input id="customer-name" type="text" maxlength="50" autocomplete="off" placeholder="Ahmed"></label>
+      <label class="field"><span>Phone number (03XXXXXXXXX, 11 digits)</span>
+        <input id="customer-phone" type="text" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="03001234567"></label>
+      <label class="field"><span>Udhaar limit (optional, whole rupees)</span>
+        <input id="customer-limit" type="text" inputmode="numeric" autocomplete="off" placeholder="leave empty for no limit"></label>
       <button type="submit">Add customer</button>
     </form>
   </section>
@@ -61,6 +78,8 @@
           <select id="udhaar-customer"></select></label>
         <label class="field"><span>Amount (whole rupees)</span>
           <input id="udhaar-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="1500"></label>
+        <label class="field"><span>Date</span>
+          <input id="udhaar-date" type="date"></label>
         <button type="submit">Add udhaar</button>
       </form>
     </section>
@@ -72,19 +91,46 @@
           <select id="payment-customer"></select></label>
         <label class="field"><span>Amount (whole rupees)</span>
           <input id="payment-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="500"></label>
+        <label class="field"><span>Date</span>
+          <input id="payment-date" type="date"></label>
         <button type="submit">Add payment</button>
       </form>
     </section>
   </div>
 
   <section>
-    <h2>Customers</h2>
+    <div class="row-actions" style="margin-bottom:12px">
+      <h2 style="margin:0">Customers</h2>
+      <input id="search-customers" type="search" placeholder="Search by name or phone" aria-label="Search customers">
+    </div>
+    <p id="total-outstanding" class="total">Total outstanding: Rs 0</p>
     <table>
       <thead>
         <tr><th>Name</th><th>Phone</th><th class="num">Limit</th><th class="num">Balance</th></tr>
       </thead>
       <tbody id="customer-rows"></tbody>
     </table>
+  </section>
+
+  <section id="history-panel" hidden>
+    <div class="history-head">
+      <h2 id="history-title">History</h2>
+      <div class="history-buttons">
+        <button id="history-delete-customer" type="button" class="danger">Delete customer</button>
+        <button id="history-close" type="button" class="secondary">Close</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Type</th><th class="num">Amount</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody id="history-rows"></tbody>
+    </table>
+    <p id="history-empty" class="history-empty" hidden>No transactions yet.</p>
+  </section>
+
+  <section>
+    <h2>Clear all data</h2>
+    <p style="color:#5c6b7a;margin:0 0 10px">Deletes every customer and transaction on this device. This cannot be undone.</p>
+    <button id="clear-all" type="button" class="danger">Clear all data</button>
   </section>
 
   <script src="logic.js"></script>

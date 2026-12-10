@@ -1,5 +1,6 @@
-# tasks.md: small steps in order
+﻿# tasks.md: small steps in order
 
+## Version 1 (built in code - you tick these yourself)
 - [ ] Task 1 (R3): In logic.js, write createKhata(savedData) with empty data, addCustomer (valid case only), getBalance and getData. Check: tests.html loads with no console errors, and the "Add customer" step inside the tests works.
 - [ ] Task 2 (R1, R6): Add the R1 checks to addCustomer: name not empty, phone not empty, limit a whole number above 0, phone not already used. Check: T3 turns green; empty name, limit 0 and limit 1.5 return `{ ok: false, error }`.
 - [ ] Task 3 (R2, R6): Write isWholeAmount and addUdhaar (customer exists, amount valid). Check: T1 and T4 turn green.
@@ -8,3 +9,21 @@
 - [ ] Task 6 (R3, R6): Build index.html and ui.js without saving yet: forms, customer table with balances, message area. Check: all 4 features work by hand, and a refused action shows a clear message and the table stays the same.
 - [ ] Task 7 (R7): In ui.js add saveData and loadData with localStorage, and pass the saved data to createKhata(savedData). Check: add a customer and udhaar, refresh the page, and everything is still there. Then corrupt the saved data by hand (in DevTools set localStorage `miniKhata` to `{oops}`) and refresh: the page starts empty and shows one warning, and does not crash.
 - [ ] Task 8 (R1 to R7): Final review. Check: all 8 tests green, every rule R1 to R7 can be pointed to in logic.js and in a test or manual check, and the spec edge cases were tried by hand.
+
+## Version 2 (client changes)
+- [ ] Task 9 (R1, R6): Update phone rule to Pakistani mobile format: trimmed, exactly 11 digits, starts with 03, digits only. Update name rule: trimmed, 1-50 chars, must contain at least one letter. Update T1-T8 to use valid 11-digit phones so the existing tests still match the rule. Add T9/T10 for bad phone and bad name cases. Check: T3 still green; bad phones and bad names are refused with clear messages.
+- [ ] Task 10 (R1, R4, R6): Make udhaar limit optional. Empty limit means no limit (`null`). If a limit is entered it must still be a whole number above 0. Skip the R4 limit check when there is no limit. Add T11 for a no-limit customer. Check: no-limit customer accepted; udhaar above any previous cap is accepted when no limit; invalid entered limits still refused.
+- [ ] Task 11 (R3, R6): Add date inputs to udhaar and payment forms in index.html/ui.js (default to today's local yyyy-mm-dd). Refuse empty date in ui.js with a clear message before calling logic. Store/forward the chosen date. Check: date defaults to today, chosen date is saved in transaction, empty date shows error and changes nothing.
+- [ ] Task 12 (F4, R7): Update the table/UI to show `No limit` when limit is null. Make sure load/save works with `limit: null` and old saved data still loads safely. Check: no-limit row shows "No limit"; refresh keeps data.
+- [ ] Task 13 (F5): Add transaction history view per customer (type, amount, date in recorded order). Use `getData()` or a small helper; deleting arrives later in Tasks 19 and 20. Check: selecting/viewing a customer shows their transactions only.
+- [ ] Task 14 (F6): Add search/filter box for customer list (by name or phone, case-insensitive). Clearing search restores full list. Search must not change data. Check: filter works and total/table behave correctly.
+- [ ] Task 15 (F7): Add "Total outstanding" (sum of all balances) above the table, recalculated on every redraw. Not affected by search filter. Check: total matches balances and updates after add/udhaar/payment.
+- [ ] Task 16 (F8, R6, R7): Add "Clear all data" with confirmation. Cancel does nothing. Confirm clears customers/transactions, saves empty state, and redraws empty page. Add T12 for `clearAll()` in logic (if added). Check: cancel keeps data; confirm clears page and localStorage.
+- [ ] Task 17 (R1 to R7, F5-F8): Final review. Check: all tests green, new edge cases pass by hand, rules can be pointed to in code, no forbidden files changed except tests.js additions at the bottom / required T1-T8 phone updates for the new R1 rule.
+
+## Version 3 (client changes)
+- [ ] Task 18 (R8, R6): In logic.js, refuse a payment whose date is before the customer's first udhaar date. Compare only when both dates are yyyy-mm-dd. Add T13 (payment before the first udhaar refused, same date accepted) and T14 (a later udhaar does not move the first udhaar date). Check: an udhaar on 2026-10-12 and a payment on 2026-10-06 is refused with a clear message; a payment on the same date as the first udhaar is accepted; the balance does not change after the refusal.
+- [ ] Task 19 (F9, R6): Add a numeric `id` to every transaction (assign ids on load for old saved data). Write `deleteTransaction(id)`. Add a Delete button with confirmation on each history row in ui.js. Add T15 and T17. Check: deleting one udhaar recalculates the balance and the total; cancel changes nothing; an unknown id is refused; old saved transactions without ids can be deleted.
+- [ ] Task 20 (F10, R6): Write `deleteCustomer(phone)`. Add a Delete customer button with confirmation in the history panel in ui.js. Add T16. Check: deleting a customer removes that customer and all of their transactions only; other customers are untouched; an unknown phone is refused.
+- [ ] Task 21 (R1 to R8, F1-F10): Final review and deployment check. Check: all tests green, every rule R1 to R8 can be pointed to in logic.js and in a test or manual check, the new edge cases pass by hand, no console errors on index.html, and a refresh keeps the data.
+

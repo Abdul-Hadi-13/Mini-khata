@@ -19,3 +19,11 @@
 
 ## Not included
 - Login, online payment, SMS.
+
+## Client updates after Version 1
+- The udhaar limit is now optional. Empty means "no limit".
+- A phone number must be a Pakistani mobile number: 11 digits, starts with 03, digits only.
+- A name must be 1 to 50 characters and contain at least one letter.
+- Udhaar and payment entries have a date (yyyy-mm-dd). A payment cannot be dated before that customer's first udhaar (R8).
+- The history shows each customer's entries, and the shopkeeper can delete one transaction or one customer (with all of that customer's transactions), after a confirmation.
+- Search by name or phone, see the total outstanding at the top, and clear all data with a confirmation.
